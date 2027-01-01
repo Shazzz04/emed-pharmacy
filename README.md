@@ -49,6 +49,8 @@
    - Create a new database (example: `emedpharmacy`).  
    - Import the provided database SQL file.
 
+   - The file has products and categories only. Register an account in the app, then set its `Role` to `Admin` in the `users` table to open the admin pages.
+
 3. Move the project into your server directory:  
    - Example: `xampp/htdocs/pharmacy`.
 
