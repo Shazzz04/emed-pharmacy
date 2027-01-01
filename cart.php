@@ -1,60 +1,63 @@
 <?php
-include 'header.php';
-include 'functions.php';
-session_start();
+require_once 'functions.php';
+$productClass = new Product();
+$cart = $_SESSION['cart'] ?? [];
 
-// Add product to cart
-if(isset($_GET['add'])){
-    $product_id = $_GET['add'];
-    if(!isset($_SESSION['cart'])) $_SESSION['cart'] = [];
-    if(isset($_SESSION['cart'][$product_id])){
-        $_SESSION['cart'][$product_id]++;
+if (form_sent()) {
+    $productID = (int) ($_POST['product_id'] ?? 0);
+    $product = $productClass->getProductById($productID);
+
+    if (isset($_POST['remove']) || !$product) {
+        unset($cart[$productID]);
     } else {
-        $_SESSION['cart'][$product_id] = 1;
+        $quantity = isset($_POST['add']) ? ($cart[$productID] ?? 0) + 1 : max(1, (int) ($_POST['quantity'] ?? 1));
+        if ($quantity > $product['Stock']) {
+            flash("Only {$product['Stock']} of {$product['Name']} in stock.", 'warning');
+        }
+        $cart[$productID] = min($quantity, $product['Stock']);
+        if ($cart[$productID] < 1) {
+            unset($cart[$productID]);
+        }
     }
+    $_SESSION['cart'] = $cart;
+    redirect('cart.php');
 }
 
-// Remove product
-if(isset($_GET['remove'])){
-    $product_id = $_GET['remove'];
-    if(isset($_SESSION['cart'][$product_id])){
-        unset($_SESSION['cart'][$product_id]);
-    }
-}
-
-// Display cart
-$product = new Product();
-$cart_items = isset($_SESSION['cart']) ? $_SESSION['cart'] : [];
+$rows = $productClass->getCartRows($cart);
+include 'header.php';
 ?>
-<h2>Shopping Cart</h2>
-<?php if(empty($cart_items)): ?>
-<p>Your cart is empty.</p>
+<h2 class="mb-4">Your Cart</h2>
+<?php if (!$rows): ?>
+<p>Your cart is empty. <a href="product.php">Browse products</a></p>
 <?php else: ?>
-<table border="1" cellpadding="10">
+<div class="table-responsive">
+<table class="table align-middle">
+    <tr><th>Product</th><th>Price</th><th>Quantity</th><th>Subtotal</th><th></th></tr>
+    <?php foreach ($rows as $row): ?>
     <tr>
-        <th>Product</th>
-        <th>Quantity</th>
-        <th>Price</th>
-        <th>Action</th>
+        <td><?= e($row['Name']) ?></td>
+        <td>$<?= number_format($row['Price'], 2) ?></td>
+        <td>
+            <form method="POST" class="d-flex gap-2">
+                <?= csrf_field() ?>
+                <input type="hidden" name="product_id" value="<?= (int) $row['ProductID'] ?>">
+                <input class="form-control quantity" type="number" name="quantity" min="1" max="<?= (int) $row['Stock'] ?>" value="<?= (int) $row['Quantity'] ?>" aria-label="Quantity">
+                <button class="btn btn-sm btn-outline-success" type="submit">Update</button>
+            </form>
+        </td>
+        <td>$<?= number_format($row['Subtotal'], 2) ?></td>
+        <td>
+            <form method="POST">
+                <?= csrf_field() ?>
+                <input type="hidden" name="product_id" value="<?= (int) $row['ProductID'] ?>">
+                <button class="btn btn-sm btn-danger" type="submit" name="remove">Remove</button>
+            </form>
+        </td>
     </tr>
-    <?php 
-    $total = 0;
-    foreach($cart_items as $id => $qty):
-        $p = $product->getAllProducts();
-        foreach($p as $item){
-            if($item['id']==$id){
-                $price = $item['price'] * $qty;
-                $total += $price;
-    ?>
-    <tr>
-        <td><?php echo $item['name']; ?></td>
-        <td><?php echo $qty; ?></td>
-        <td>$<?php echo $price; ?></td>
-        <td><a href="cart.php?remove=<?php echo $id; ?>">Remove</a></td>
-    </tr>
-    <?php } } endforeach; ?>
+    <?php endforeach; ?>
 </table>
-<p>Total: $<?php echo $total; ?></p>
-<a href="checkout.php">Proceed to Checkout</a>
+</div>
+<p class="fs-5 fw-bold">Total: $<?= number_format(array_sum(array_column($rows, 'Subtotal')), 2) ?></p>
+<a class="btn btn-success" href="checkout.php">Checkout</a>
 <?php endif; ?>
 <?php include 'footer.php'; ?>

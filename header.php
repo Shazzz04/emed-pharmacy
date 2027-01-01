@@ -1,23 +1,24 @@
 <?php
-session_start();
+require_once 'security.php';
 
 // Detect admin pages
-$isAdminPage = strpos($_SERVER['PHP_SELF'], 'admin') !== false;
+$isAdminPage = strpos(basename($_SERVER['SCRIPT_NAME']), 'admin') === 0;
 ?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>e-Med Pharmacy</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <!-- Load CSS based on page type -->
     <?php 
         if ($isAdminPage) {
             echo '<link rel="stylesheet" href="style_admin.css">';
         } else {
-            echo '<link rel="stylesheet" href="style.css">';
+            echo '<link rel="stylesheet" href="style_customer.css">';
         }
     ?>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <style>
         body {
             margin: 0;
@@ -82,7 +83,7 @@ $isAdminPage = strpos($_SERVER['PHP_SELF'], 'admin') !== false;
                         <li class="nav-item"><a class="nav-link" href="admin_products.php">Products</a></li>
                         <li class="nav-item"><a class="nav-link" href="admin_prescriptions.php">Prescriptions</a></li>
                         <li class="nav-item"><a class="nav-link" href="admin_users.php">Users</a></li>
-                        <li class="nav-item"><a class="nav-link" href="admin_reports.php">Reports</a></li>
+                        <li class="nav-item"><a class="nav-link" href="admin_categories.php">Categories</a></li>
                     <?php else: ?>
                         <li class="nav-item"><a class="nav-link" href="index.php">Home</a></li>
                         <li class="nav-item"><a class="nav-link" href="product.php">Products</a></li>
@@ -95,9 +96,9 @@ $isAdminPage = strpos($_SERVER['PHP_SELF'], 'admin') !== false;
 
             <!-- Right Side Buttons -->
             <div class="d-flex align-items-center gap-2">
-                <?php if (isset($_SESSION['user'])): ?>
-                    <?php if (!$isAdminPage): ?>
-                        <a href="profile.php" class="btn btn-light">My Account</a>
+                <?php if (isset($_SESSION['user_id'])): ?>
+                    <?php if (is_admin() && !$isAdminPage): ?>
+                        <a href="admin_dashboard.php" class="btn btn-light">Admin</a>
                     <?php endif; ?>
                     <a href="logout.php" class="btn btn-logout">Logout</a>
                 <?php else: ?>
@@ -108,4 +109,5 @@ $isAdminPage = strpos($_SERVER['PHP_SELF'], 'admin') !== false;
         </div>
     </nav>
 </header>
-<main>
+<main class="container my-4 <?php echo $isAdminPage ? 'admin-main' : ''; ?>">
+<?php show_flash(); ?>

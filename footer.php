@@ -2,7 +2,7 @@
 
     <?php 
         // detect if current page belongs to admin section
-        $isAdminPage = strpos($_SERVER['PHP_SELF'], 'admin') !== false; 
+        $isAdminPage = strpos(basename($_SERVER['SCRIPT_NAME']), 'admin') === 0; 
     ?>
 
     <!-- Footer -->

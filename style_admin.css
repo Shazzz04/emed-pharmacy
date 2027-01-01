@@ -51,7 +51,7 @@ body {
     margin-bottom: 20px;
 }
 .card {
-    background: rgba(10, 158, 126, 0.404);
+    background: #fff;
     border-radius: 8px;
     padding: 20px;
     margin-bottom: 20px;
@@ -64,4 +64,15 @@ footer {
     color: white;
     padding: 15px 0;
     text-align: center;
+}
+
+/* ===== Page panel, keeps tables readable over the background ===== */
+.admin-main {
+    background: rgba(255, 255, 255, 0.95);
+    border-radius: 12px;
+    padding: 30px;
+}
+.form-box {
+    margin: 20px auto 0;
+    max-width: 480px;
 }

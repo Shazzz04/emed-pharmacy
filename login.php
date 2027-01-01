@@ -1,34 +1,27 @@
 <?php
-session_start();
 require_once 'functions.php';
 
-if(isset($_POST['login'])){
-    $email = $_POST['email'];
-    $password = $_POST['password'];
-
-    $userClass = new User();
-    $user = $userClass->login($email, $password);
-
-    if($user){
+if (form_sent()) {
+    $user = (new User())->login(trim($_POST['email'] ?? ''), $_POST['password'] ?? '');
+    if ($user) {
+        session_regenerate_id(true);
         $_SESSION['user_id'] = $user['UserID'];
         $_SESSION['user_name'] = $user['Name'];
         $_SESSION['role'] = $user['Role'];
-
-        if($user['Role'] == "Admin"){
-            header("Location: admin_dashboard.php");
-        } else {
-            header("Location: index.php");
-        }
-        exit();
-    } else {
-        $error = "Invalid Email or Password";
+        redirect($user['Role'] === 'Admin' ? 'admin_dashboard.php' : 'index.php');
     }
+    flash('Invalid email or password.', 'danger');
 }
+include 'header.php';
 ?>
-<!-- HTML Login Form -->
-<form method="POST">
-    <input type="email" name="email" required placeholder="Email">
-    <input type="password" name="password" required placeholder="Password">
-    <button type="submit" name="login">Login</button>
-    <?php if(isset($error)) echo "<p>$error</p>"; ?>
-</form>
+<div class="form-box">
+    <h2>Login</h2>
+    <form method="POST">
+        <?= csrf_field() ?>
+        <input class="form-control mb-3" type="email" name="email" required placeholder="Email">
+        <input class="form-control mb-3" type="password" name="password" required placeholder="Password">
+        <button class="btn btn-success w-100" type="submit">Login</button>
+    </form>
+    <p class="mt-3 mb-0">Don't have an account? <a href="register.php">Register now</a></p>
+</div>
+<?php include 'footer.php'; ?>

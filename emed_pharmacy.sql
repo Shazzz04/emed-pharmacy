@@ -130,14 +130,8 @@ INSERT INTO `products` (`ProductID`, `Name`, `Description`, `Image`, `Price`, `S
 (14, 'Diabetes Test Strips', 'Glucose monitoring strips', 'diabetes_strips.jpg', 500.00, 40, 3),
 (15, 'Multivitamin Tablets', 'Daily essential vitamins', 'multivitamin.jpg', 300.00, 70, 1),
 (16, 'First Aid Kit', 'Basic medical emergency supplies', 'first_aid_kit.jpg', 800.00, 25, 2),
-(17, 'bandage', 'bandage', 'uploads/admin1.png', 16.00, 10, 1),
+(17, 'Bandage', 'Sterile bandage for minor wounds', NULL, 16.00, 10, 1),
 (18, 'Paracetamol', 'Painkiller', NULL, 120.00, 50, 1),
-(19, 'UnitTestProduct', 'Temporary test description', NULL, 99.99, 10, 1),
-(26, 'UnitTestProduct', 'Temporary test product', NULL, 99.99, 10, 1),
-(30, 'TempProduct', 'Temporary product for test', NULL, 50.00, 10, 1),
-(31, 'TempProduct', 'Temporary product for test', NULL, 50.00, 10, 1),
-(32, 'TempProduct', 'Temporary product for test', NULL, 50.00, 10, 1),
-(33, 'TempProduct', 'Temporary product for test', NULL, 50.00, 10, 1),
 (34, 'Test Medicine', 'Sample description for test product', NULL, 150.00, 20, 1);
 
 -- --------------------------------------------------------

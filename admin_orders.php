@@ -1,34 +1,44 @@
 <?php
-session_start();
-require_once "db.php";
+require_once 'functions.php';
+require_admin();
+$orderClass = new Order();
+$statuses = ['Pending', 'Completed', 'Cancelled'];
 
-if (!isset($_SESSION['admin'])) {
-    header("Location: admin_login.php");
-    exit();
+if (form_sent()) {
+    if (in_array($_POST['status'] ?? '', $statuses, true)) {
+        $orderClass->setStatus((int) ($_POST['id'] ?? 0), $_POST['status']);
+        flash('Order updated.');
+    }
+    redirect('admin_orders.php');
 }
 
-$db = new Database();
-$conn = $db->connect();
-
-$stmt = $conn->query("SELECT o.OrderID, u.Name AS Customer, o.TotalAmount, o.Status, o.OrderDate
-                      FROM Orders o
-                      JOIN Users u ON o.UserID = u.UserID
-                      ORDER BY o.OrderID DESC");
-$orders = $stmt->fetchAll(PDO::FETCH_ASSOC);
+$orders = $orderClass->getAllOrders();
+include 'header.php';
 ?>
-
-<h2>Manage Orders</h2>
-<table border="1" cellpadding="10">
-    <tr>
-        <th>ID</th><th>Customer</th><th>Total Amount</th><th>Status</th><th>Date</th>
-    </tr>
+<h2 class="mb-3">All Orders</h2>
+<div class="table-responsive">
+<table class="table align-middle">
+    <tr><th>ID</th><th>Customer</th><th>Total</th><th>Date</th><th>Status</th></tr>
     <?php foreach ($orders as $o): ?>
     <tr>
-        <td><?= $o['OrderID'] ?></td>
-        <td><?= $o['Customer'] ?></td>
-        <td><?= $o['TotalAmount'] ?></td>
-        <td><?= $o['Status'] ?></td>
-        <td><?= $o['OrderDate'] ?></td>
+        <td><?= (int) $o['OrderID'] ?></td>
+        <td><?= e($o['Customer']) ?></td>
+        <td>$<?= number_format($o['TotalAmount'], 2) ?></td>
+        <td><?= e($o['OrderDate']) ?></td>
+        <td>
+            <form method="POST" class="d-flex gap-2">
+                <?= csrf_field() ?>
+                <input type="hidden" name="id" value="<?= (int) $o['OrderID'] ?>">
+                <select class="form-select form-select-sm" name="status" aria-label="Status">
+                    <?php foreach ($statuses as $status): ?>
+                    <option <?= $status === $o['Status'] ? 'selected' : '' ?>><?= e($status) ?></option>
+                    <?php endforeach; ?>
+                </select>
+                <button class="btn btn-sm btn-success" type="submit">Save</button>
+            </form>
+        </td>
     </tr>
     <?php endforeach; ?>
 </table>
+</div>
+<?php include 'footer.php'; ?>

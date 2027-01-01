@@ -1,21 +1,34 @@
 <?php
+// Uses XAMPP's default MySQL login. To use another one, copy config.example.php to config.php.
 class Database {
-    private $host = "localhost"; 
-    private $db_name = "emed_pharmacy"; 
-    private $username = "sa";   // your SQL Server username
-    private $password = "your_password"; // your SQL Server password
-    public $conn;
+    private static $conn = null;
 
     public function connect() {
-        $this->conn = null;
-        try {
-            $connectionString = "sqlsrv:Server=" . $this->host . ";Database=" . $this->db_name;
-            $this->conn = new PDO($connectionString, $this->username, $this->password);
-            $this->conn->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-        } catch(PDOException $e) {
-            die("Connection Error: " . $e->getMessage());
+        if (self::$conn === null) {
+            $file = __DIR__ . '/config.php';
+            $config = (file_exists($file) ? require $file : []) + [
+                'host' => 'localhost',
+                'database' => 'emed_pharmacy',
+                'username' => 'root',
+                'password' => '',
+            ];
+            try {
+                self::$conn = new PDO(
+                    "mysql:host={$config['host']};dbname={$config['database']};charset=utf8mb4",
+                    $config['username'],
+                    $config['password'],
+                    [
+                        PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+                        PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+                        PDO::ATTR_EMULATE_PREPARES => false,
+                    ]
+                );
+            } catch (PDOException $e) {
+                error_log($e->getMessage());
+                http_response_code(500);
+                exit('Could not connect to the database. Check that MySQL is running and the database is imported.');
+            }
         }
-        return $this->conn;
+        return self::$conn;
     }
 }
-?>

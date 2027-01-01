@@ -1,43 +1,18 @@
 <?php
-include 'header.php';
-require_once 'functions.php';
+require_once 'admin_product_form.php';
+$categories = (new Category())->getAll();
 
-$product = new Product();
-
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $name = $_POST['name'];
-    $price = $_POST['price'];
-    $category = $_POST['category'];
-
-    $db = new Database();
-    $conn = $db->connect();
-
-    $query = "INSERT INTO products (name, price, category) VALUES (:name, :price, :category)";
-    $stmt = $conn->prepare($query);
-    $stmt->bindParam(':name', $name);
-    $stmt->bindParam(':price', $price);
-    $stmt->bindParam(':category', $category);
-
-    if ($stmt->execute()) {
-        echo "<p>✅ Product added successfully!</p>";
-    } else {
-        echo "<p>❌ Failed to add product.</p>";
+if (form_sent()) {
+    $values = read_product_form($categories);
+    if ($values) {
+        (new Product())->add(...$values);
+        flash('Product added.');
+        redirect('admin_products.php');
     }
+    flash('Please check the name, price, stock and category.', 'danger');
 }
+include 'header.php';
 ?>
-
-<h2>Add New Product</h2>
-<form method="POST">
-    <label>Product Name:</label><br>
-    <input type="text" name="name" required><br><br>
-
-    <label>Price:</label><br>
-    <input type="number" step="0.01" name="price" required><br><br>
-
-    <label>Category:</label><br>
-    <input type="text" name="category" required><br><br>
-
-    <button type="submit">Add Product</button>
-</form>
-
+<h2 class="text-center">Add New Product</h2>
+<?php show_product_form($categories, null, 'Add Product'); ?>
 <?php include 'footer.php'; ?>

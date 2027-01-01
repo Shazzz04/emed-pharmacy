@@ -47,3 +47,29 @@ footer {
     padding: 15px 0;
     text-align: center;
 }
+
+/* ===== Products and forms ===== */
+.hero {
+    border-radius: 12px;
+}
+.product-card {
+    background: #fff;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    padding: 20px;
+    height: 100%;
+}
+.product-card h3 {
+    font-size: 1.15rem;
+}
+.form-box {
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
+    margin: 30px auto;
+    max-width: 420px;
+    padding: 30px;
+}
+.quantity {
+    width: 90px;
+}

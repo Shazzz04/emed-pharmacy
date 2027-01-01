@@ -1,3 +1,5 @@
-uploads/
+uploads/*
+!uploads/.htaccess
+config.php
 .env
 *.log

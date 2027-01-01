@@ -20,7 +20,7 @@
 | File                     | Purpose                                         |
 |---------------------------|------------------------------------------------|
 | `index.php`               | Homepage / product listing                     |
-| `product.php`             | Individual product detail page                 |
+| `product.php`             | Product list with category filter              |
 | `cart.php`                | Shopping cart page                             |
 | `checkout.php`            | Order processing                               |
 | `register.php`            | User registration                              |
@@ -33,6 +33,10 @@
 | `admin_products.php`      | List of all products                            |
 | `admin_orders.php`        | View/manage user orders                          |
 | `admin_prescriptions.php` | View/manage prescriptions                       |
+| `admin_categories.php`    | Add, rename and remove categories               |
+| `admin_users.php`         | Manage user roles                               |
+| `prescription_file.php`   | Shows a prescription to its owner or an admin   |
+| `security.php`            | Sessions, access checks and form tokens         |
 | `db.php`                  | Database connection setup                        |
 | `functions.php`           | Common PHP functions                             |
 | `style_admin.css`         | Admin panel styling                              |
@@ -46,18 +50,25 @@
 
 2. Import the database:  
    - Open [http://localhost/phpmyadmin](http://localhost/phpmyadmin).  
-   - Create a new database (example: `emedpharmacy`).  
-   - Import the provided database SQL file.
-
+   - Create a new database named `emed_pharmacy`.  
+   - Import `emed_pharmacy.sql`.
    - The file has products and categories only. Register an account in the app, then set its `Role` to `Admin` in the `users` table to open the admin pages.
 
 3. Move the project into your server directory:  
    - Example: `xampp/htdocs/pharmacy`.
+   - It uses XAMPP's default MySQL login. If yours is different, copy `config.example.php` to `config.php` and fill it in.
 
 4. Open the project in your browser:  
-   - [http://localhost/emed-pharmacy/](http://localhost/pharmacy/)
+   - [http://localhost/pharmacy/](http://localhost/pharmacy/)
+
+## 🔒 Security
+- Passwords are stored as hashes, and new accounts are always customers
+- Admin pages check the role, and customers only see their own orders and prescriptions
+- Forms that change data carry a token, and database queries use prepared statements
+- Prescription files are checked by type, renamed and kept out of direct reach
 
 ## 📸 Screenshots
+_These show an earlier version. Some layouts look different in the current code._
 
 ### 🏠 Home Page
 ![Home Page 1](screenshots/homepage1.png)  
